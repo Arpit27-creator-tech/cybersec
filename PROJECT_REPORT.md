@@ -476,7 +476,8 @@ const crypto = require('crypto');
 const ENCRYPTION_ALGORITHM = 'aes-256-gcm';
 
 function getEncryptionKey() {
-  const secret = process.env.SESSION_SECRET || 'cybersec-secret-super-key-2026';
+  const secret = process.env.TOKEN_ENCRYPTION_KEY || process.env.SESSION_SECRET;
+  if (!secret) throw new Error('SESSION_SECRET or TOKEN_ENCRYPTION_KEY is required');
   return crypto.createHash('sha256').update(secret).digest();
 }
 
@@ -659,7 +660,8 @@ flowchart TD
 | `PORT` | Optional | `3000` | Port for Express HTTP listener. |
 | `NODE_ENV` | Recommended | `production` | Enables production cookie flags and suppresses verbose logging. |
 | `SESSION_SECRET` | **Strictly Required** | `(Random 64-char Hex)` | Cryptographic key for session signing and AES token encryption. |
-| `ADMIN_INVITE_CODE` | Optional | `CYBERSEC-ADMIN-2026` | Secret pass-code granting `admin` role during user registration. |
+| `ADMIN_INVITE_CODE` | Optional | `(Secret string)` | Secret pass-code granting `admin` role during user registration. |
+| `ADMIN_PASSWORD` | Optional | `(Strong password)` | Initial admin password used by `db.js` / `seed.js` when creating the admin user. |
 | `GOOGLE_CLIENT_ID` | Optional | `*.apps.googleusercontent.com` | Google Cloud OAuth2 Client ID for Gmail API scanner. |
 | `GOOGLE_CLIENT_SECRET` | Optional | `GOCSPX-*` | Google Cloud OAuth2 Client Secret. |
 | `GOOGLE_REDIRECT_URI` | Optional | `http://localhost:3000/auth/google/callback` | OAuth2 callback redirect URL. |
@@ -685,7 +687,7 @@ cd cybersec
 # 2. Install dependencies
 npm install
 
-# 3. Initialize & Seed Database (Creates admin: admin / changeme123)
+# 3. Initialize & Seed Database (Creates initial admin via ADMIN_PASSWORD or generated password)
 npm run seed
 
 # 4. Start local development server with file watching
@@ -694,7 +696,7 @@ npm run dev
 
 Visit the application at:
 - **Landing Page**: `http://localhost:3000`
-- **Admin Login**: `http://localhost:3000/login` (*Credentials: `admin` / `changeme123`*)
+- **Admin Login**: `http://localhost:3000/login` (*Use seeded admin credentials or register the first account at `/register`*)
 - **Email Threat Radar**: `http://localhost:3000/admin/email-scanner`
 - **Email Classifier Studio**: `http://localhost:3000/admin/email-classifier`
 - **AI Email Writer Studio**: `http://localhost:3000/admin/email-writer`

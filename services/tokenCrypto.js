@@ -1,9 +1,19 @@
 const crypto = require('crypto');
 
 const ENCRYPTION_ALGORITHM = 'aes-256-gcm';
+let ephemeralDevSecret = null;
 
 function getEncryptionKey() {
-  const secret = process.env.SESSION_SECRET || 'cybersec-secret-super-key-2026';
+  let secret = process.env.TOKEN_ENCRYPTION_KEY || process.env.SESSION_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SESSION_SECRET or TOKEN_ENCRYPTION_KEY environment variable is required in production');
+    }
+    if (!ephemeralDevSecret) {
+      ephemeralDevSecret = crypto.randomBytes(32).toString('hex');
+    }
+    secret = ephemeralDevSecret;
+  }
   return crypto.createHash('sha256').update(secret).digest();
 }
 

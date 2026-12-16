@@ -176,15 +176,18 @@ try {
   console.warn('⚠️ Auto-seeding site_stats:', e.message);
 }
 
-// Auto-seed default admin if empty
+// Auto-seed admin user only when ADMIN_PASSWORD is explicitly provided
 try {
-  const existingAdmin = db.prepare('SELECT id FROM users WHERE username = ?').get('admin');
-  if (!existingAdmin) {
+  const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@cybersec.local').trim();
+  const adminPassword = (process.env.ADMIN_PASSWORD || '').trim();
+  const existingAdmin = db.prepare('SELECT id FROM users WHERE username = ? OR role = ?').get(adminUsername, 'admin');
+  if (!existingAdmin && adminPassword) {
     const bcrypt = require('bcryptjs');
-    const hash = bcrypt.hashSync('changeme123', 10);
+    const hash = bcrypt.hashSync(adminPassword, 10);
     db.prepare('INSERT OR IGNORE INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)').run(
-      'admin',
-      'admin@cybersec.local',
+      adminUsername,
+      adminEmail,
       hash,
       'admin'
     );

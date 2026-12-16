@@ -1,3 +1,5 @@
+require('dotenv').config();
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const db = require('./db');
 
@@ -6,17 +8,26 @@ const SALT_ROUNDS = 10;
 async function seed() {
   console.log('🌱 Seeding database...');
 
-  // ── Default admin user ──
-  const existingAdmin = db.prepare('SELECT id FROM users WHERE username = ?').get('admin');
+  // ── Admin user (configured via ADMIN_PASSWORD or generated securely once) ──
+  const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@cybersec.local').trim();
+  const existingAdmin = db.prepare('SELECT id FROM users WHERE username = ? OR role = ?').get(adminUsername, 'admin');
   if (!existingAdmin) {
-    const hash = await bcrypt.hash('changeme123', SALT_ROUNDS);
+    const envPassword = (process.env.ADMIN_PASSWORD || '').trim();
+    const rawPassword = envPassword || crypto.randomBytes(12).toString('base64url');
+    const hash = await bcrypt.hash(rawPassword, SALT_ROUNDS);
     db.prepare('INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)').run(
-      'admin',
-      'admin@cybersec.local',
+      adminUsername,
+      adminEmail,
       hash,
       'admin'
     );
-    console.log('  ✓ Created default admin user (admin / changeme123)');
+    if (envPassword) {
+      console.log(`  ✓ Created admin user "${adminUsername}" using ADMIN_PASSWORD from environment`);
+    } else {
+      console.log(`  ✓ Created admin user "${adminUsername}" with generated one-time password: ${rawPassword}`);
+      console.log('    (Set ADMIN_PASSWORD in .env to specify your own, or change it after signing in.)');
+    }
   } else {
     console.log('  ⏭ Admin user already exists');
   }

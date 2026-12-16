@@ -90,6 +90,7 @@ if (!sessionSecret) {
   }
   console.warn('⚠️ Warning: SESSION_SECRET is not set in .env. Generating random runtime secret.');
   sessionSecret = crypto.randomBytes(32).toString('hex');
+  process.env.SESSION_SECRET = sessionSecret;
 }
 
 app.use(
