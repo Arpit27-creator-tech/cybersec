@@ -4,6 +4,25 @@ A full-stack cybersecurity web platform, CRM backend, real-time email threat sca
 
 ---
 
+## Website Preview
+
+### Landing Page & AEGIS-AI Assistant
+Enterprise cybersecurity storefront featuring live trust metrics, service navigation, and the floating **AEGIS-AI Cyber Defense** assistant for interactive security Q&A and instant URL/text threat checks.
+
+![CyberSec Landing Page](docs/screenshots/landing-page.jpg)
+
+### Security Consultation & Lead Intake (`/contact`)
+Dedicated client intake portal allowing prospective clients to submit security requirements directly into the CRM and opt in to security updates.
+
+![CyberSec Contact Page](docs/screenshots/contact-page.jpg)
+
+### Admin Portal — Email Threat Radar (`/admin/email-scanner`)
+SOC command view displaying real-time inbox threat scoring, phishing & data-leak counters, Chrome Extension live stream integration (Zero Credential Mode), `.eml`/text scanning, multi-class AI classification, and one-click forensic inspection reports.
+
+![CyberSec Email Threat Radar](docs/screenshots/email-threat-radar.png)
+
+---
+
 ## Key Features
 
 ### 1. Threat Scanner & Email Security Radar
@@ -137,6 +156,7 @@ cybersec/
 │   └── aiChatService.js       # AEGIS-AI conversational logic & inline threat scanner
 ├── views/                     # EJS templates (public pages + admin portal)
 ├── public/                    # Static CSS and client-side chatbot JS
+├── docs/screenshots/          # Application screenshots for documentation
 └── extension/                 # Manifest V3 Chrome Extension (Threat Radar & AI Writer)
 ```
 
